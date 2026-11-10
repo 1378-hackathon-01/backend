@@ -15,7 +15,8 @@ public class ApiStudentsController(
     InstitutionService institutionService,
     FacultyService facultyService,
     GroupService groupService,
-    SubjectService subjectService) 
+    SubjectService subjectService,
+    ScheduleService scheduleService) 
     : ControllerBase
 {
     [HttpGet("{studentId}")]
@@ -368,5 +369,36 @@ public class ApiStudentsController(
         ThonApiNotFoundException.ThrowIfNull(subjectGroup, "Subject Group not found!");
 
         return new ApiSubjectFull(subject, subjectGroup);
+    }
+
+    [HttpGet("{studentId}/schedule")]
+    public async Task<IReadOnlyList<ApiScheduleLesson>> StudentSchedule(Guid studentId, [FromQuery] DateOnly? date)
+    {
+        var student = await studentService.Get(studentId);
+        ThonApiNotFoundException.ThrowIfNull(student, "Student not found!");
+
+        var studentGroup = await studentService.GetGroup(student);
+        ThonApiNotFoundException.ThrowIfNull(studentGroup, "User not attached to the group!");
+
+        var approve = await studentService.ApproveGet(student);
+
+        if (approve is null)
+            throw new ThonApiForbiddenException("Student not approved!");
+
+        var lessons = date is null
+            ? await scheduleService.Get(studentGroup)
+            : await scheduleService.Get(studentGroup, date.Value);
+
+        var responses = new List<ApiScheduleLesson>();
+
+        foreach (var lesson in lessons)
+        {
+            var subject = await subjectService.Get(lesson.SubjectId);
+            ThonApiNotFoundException.ThrowIfNull(subject, "Subject not found!");
+
+            responses.Add(new ApiScheduleLesson(lesson, subject));
+        }
+
+        return responses;
     }
 }

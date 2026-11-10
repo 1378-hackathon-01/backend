@@ -36,6 +36,8 @@ internal class DatabaseContext : DbContext
 
     public DbSet<GroupSubjectEntity> GroupSubjects => Set<GroupSubjectEntity>();
 
+    public DbSet<ScheduleLessonEntity> ScheduleLessons => Set<ScheduleLessonEntity>();
+
     public DatabaseContext(DbContextOptions<DatabaseContext> options): base(options)
     {
         Database.EnsureCreated();
@@ -54,6 +56,7 @@ internal class DatabaseContext : DbContext
         
         modelBuilder.ApplyConfiguration<SubjectEntity>(new SubjectEntityConfiguration());
         modelBuilder.ApplyConfiguration<GroupSubjectEntity>(new GroupSubjectEntityConfiguration());
+        modelBuilder.ApplyConfiguration<ScheduleLessonEntity>(new ScheduleLessonEntityConfiguration());
 
         modelBuilder.ApplyConfiguration<UserInstitutionEntity>(new UserInstitutionEntityConfiguration());
         modelBuilder.ApplyConfiguration<UserInstitutionAuthEntity>(new UserInstitutionAuthEntityConfiguration());

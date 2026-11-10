@@ -26,6 +26,8 @@ public class StorageService
 
     public GroupSubjectStorage GroupSubjects { get; }
 
+    public ScheduleLessonStorage ScheduleLessons { get; }
+
     public StorageService(IStorageConfiguration configuration)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(configuration.ConnectionString);
@@ -41,6 +43,7 @@ public class StorageService
         Students = new StudentStorage(dbContextFactory);
         Subjects = new SubjectStorage(dbContextFactory);
         GroupSubjects = new GroupSubjectStorage(dbContextFactory);
+        ScheduleLessons = new ScheduleLessonStorage(dbContextFactory);
         Groups = new GroupStorage(dbContextFactory);
     }
 }
