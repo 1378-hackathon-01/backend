@@ -17,6 +17,7 @@ public static class ThonServices
         services.AddSingleton(configuration.Hasher);
         services.AddSingleton(configuration.Initialization);
         services.AddSingleton<IStorageConfiguration>(configuration.Storage);
+        services.AddSingleton(configuration.Notifications);
 
         services.AddSingleton<StorageService>();
         services.AddSingleton<Hasher>();
@@ -36,6 +37,7 @@ public static class ThonServices
         services.AddSingleton<ApiTokenService>();
 
         services.AddSingleton<StudentService>();
+        services.AddSingleton<BotNotificationService>();
 
         services.AddSingleton<IStartupTask, UserAdminStartupTask>();
         services.AddSingleton<IStartupTask, ApiTokenStartupTask>();

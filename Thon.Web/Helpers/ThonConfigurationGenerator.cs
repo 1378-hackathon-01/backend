@@ -24,7 +24,7 @@ public class ThonConfigurationGenerator(IConfiguration configuration)
         var initialApiToken =
             Environment.GetEnvironmentVariable("API_TOKEN")
             ?? configuration.GetValue<string>("Configuration:Initialization:ApiToken")
-            ?? throw new InvalidOperationException("Initialization Admin Password not defined!");
+            ?? throw new InvalidOperationException("Initialization API Token not defined!");
 
         var hasherSalt1 =
            Environment.GetEnvironmentVariable("HASH_SALT_1")
@@ -35,6 +35,17 @@ public class ThonConfigurationGenerator(IConfiguration configuration)
            Environment.GetEnvironmentVariable("HASH_SALT_2")
            ?? configuration.GetValue<string>("Configuration:Hasher:Salt2")
            ?? throw new InvalidOperationException("Hasher Salt 2 not defined!");
+
+        // Необязательные: без адресов уведомления ботам не отправляются,
+        // без отдельного секрета используется API-токен инициализации
+        var botWebhookUrls =
+            Environment.GetEnvironmentVariable("BOT_WEBHOOK_URLS")
+            ?? configuration.GetValue<string>("Configuration:Notifications:BotWebhookUrls");
+
+        var botWebhookSecret =
+            Environment.GetEnvironmentVariable("BOT_WEBHOOK_SECRET")
+            ?? configuration.GetValue<string>("Configuration:Notifications:BotWebhookSecret")
+            ?? initialApiToken;
 
         var databaseConfiguration = new ThonConfigurationStorage(
             connectionString: databaseConnectionString);
@@ -48,9 +59,14 @@ public class ThonConfigurationGenerator(IConfiguration configuration)
             salt1: hasherSalt1,
             salt2: hasherSalt2);
 
+        var notificationsConfiguration = new ThonConfigurationNotifications(
+            botWebhookUrls: ThonConfigurationNotifications.ParseUrls(botWebhookUrls),
+            botWebhookSecret: botWebhookSecret);
+
         return new ThonConfiguration(
             hasher: hashesConfiguration,
             storage: databaseConfiguration,
-            initializaiton: initializatinConfiguration);
+            initializaiton: initializatinConfiguration,
+            notifications: notificationsConfiguration);
     }
 }

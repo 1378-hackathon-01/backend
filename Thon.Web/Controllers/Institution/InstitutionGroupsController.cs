@@ -18,7 +18,8 @@ public class InstitutionGroupsController(
     FacultyService facultyService,
     StudentService studentService,
     SubjectService subjectService,
-    GroupService groupService)
+    GroupService groupService,
+    BotNotificationService botNotificationService)
     : BaseInstitutionController(
         userInstitutionService,
         userInstitutionAuthService,
@@ -297,6 +298,8 @@ public class InstitutionGroupsController(
             .RequestApprove(
                 student: student, 
                 requestChain:  requestChain);
+
+        botNotificationService.StudentRequestApproved(student, institution, faculty, group);
     }
 
     [HttpDelete("{facultyId}/groups/{groupId}/students/requests/{studentId}")]
@@ -330,6 +333,8 @@ public class InstitutionGroupsController(
             .RequestDecline(
                 student: student,
                 requestChain: requestChain);
+
+        botNotificationService.StudentRequestDeclined(student, institution, faculty, group);
     }
 
     [HttpGet("{facultyId}/groups/{groupId}/students/approved")]
