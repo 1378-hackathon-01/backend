@@ -21,6 +21,16 @@ public class UserInstitution : BaseInstitutionModel
     public string PasswordHash { get; init; }
 
     /// <summary>
+    /// Группа старосты; null — сотрудник вуза с доступом ко всему вузу.
+    /// </summary>
+    public Guid? GroupId { get; init; }
+
+    /// <summary>
+    /// Староста: доступ только к своей группе, без управления структурой вуза.
+    /// </summary>
+    public bool IsHeadman => GroupId is not null;
+
+    /// <summary>
     /// Создание нового пользователя учебного заведения.
     /// </summary>
     /// <param name="institution">Учебное заведение.</param>
@@ -47,6 +57,7 @@ public class UserInstitution : BaseInstitutionModel
         Login = model.Login;
         FullName = model.FullName;
         PasswordHash = model.PasswordHash;
+        GroupId = model.GroupId;
     }
 
     /// <summary>
@@ -58,6 +69,7 @@ public class UserInstitution : BaseInstitutionModel
         string login,
         string fullName,
         string passwordHash,
+        Guid? groupId,
         DateTime createdAtUtc,
         DateTime updatedAtUtc) 
         : base(
@@ -69,5 +81,6 @@ public class UserInstitution : BaseInstitutionModel
         Login = login;
         FullName = fullName;
         PasswordHash = passwordHash;
+        GroupId = groupId;
     }
 }

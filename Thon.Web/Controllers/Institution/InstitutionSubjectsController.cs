@@ -38,6 +38,8 @@ public class InstitutionSubjectController(
         ThonApiBadRequestException.ThrowIfNullOrWhiteSpace(request.Title);
         ThonApiBadRequestException.ThrowIfNullOrWhiteSpace(request.Abbreviation);
 
+        await EnsureStaff();
+
         var institution = await GetInstitution();
 
         await subjectService.Create(
@@ -49,6 +51,8 @@ public class InstitutionSubjectController(
     [HttpDelete("{subjectId}")]
     public async Task Delete(Guid subjectId)
     {
+        await EnsureStaff();
+
         var institution = await GetInstitution();
         var subject = await subjectService.Get(subjectId);
 

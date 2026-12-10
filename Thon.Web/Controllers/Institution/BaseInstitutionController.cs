@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Thon.Core.Models;
 using Thon.App.Services;
 using Thon.Web.Authorization;
@@ -73,5 +74,54 @@ public class BaseInstitutionController(
 
         _institution = institution;
         return institution;
+    }
+
+    /// <summary>
+    /// Действие доступно только сотруднику вуза, не старосте.
+    /// </summary>
+    protected async Task EnsureStaff()
+    {
+        var user = await GetUser();
+
+        if (user.IsHeadman)
+            throw new ThonApiForbiddenException("Headman cannot perform this action!");
+    }
+
+    /// <summary>
+    /// Староста работает только со своей группой.
+    /// </summary>
+    protected async Task EnsureGroupAccess(Group group)
+    {
+        var user = await GetUser();
+
+        if (user.IsHeadman && user.GroupId != group.Id)
+            throw new ThonApiForbiddenException("Headman has no access to this group!");
+    }
+
+    /// <summary>
+    /// Староста видит только факультет своей группы.
+    /// </summary>
+    protected async Task EnsureFacultyAccess(Faculty faculty)
+    {
+        var group = await GetHeadmanGroup();
+
+        if (group is not null && group.FacultyId != faculty.Id)
+            throw new ThonApiForbiddenException("Headman has no access to this faculty!");
+    }
+
+    /// <summary>
+    /// Группа старосты; null — пользователь является сотрудником вуза.
+    /// </summary>
+    protected async Task<Group?> GetHeadmanGroup()
+    {
+        var user = await GetUser();
+
+        if (user.GroupId is not Guid groupId)
+            return null;
+
+        var group = await HttpContext.RequestServices.GetRequiredService<GroupService>().Get(groupId);
+        if (group is null) throw new ThonApiUnauthorizedException();
+
+        return group;
     }
 }

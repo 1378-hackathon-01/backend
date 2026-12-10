@@ -130,6 +130,8 @@ public class InstitutionScheduleController(
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
 
+        await EnsureGroupAccess(group);
+
         return group;
     }
 }

@@ -23,7 +23,8 @@ public class InstitutionUsersController(
     {
         var user = await GetUser();
         var institution = await GetInstitution();
+        var group = await GetHeadmanGroup();
 
-        return new InstitutionMeFull(user, institution);
+        return new InstitutionMeFull(user, institution, group);
     }
 }

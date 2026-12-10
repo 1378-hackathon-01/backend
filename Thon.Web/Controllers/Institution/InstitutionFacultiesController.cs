@@ -25,8 +25,10 @@ public class InstitutionFacultiesController(
     {
         var institution = await GetInstitution();
         var faculties = await facultyService.Get(institution);
+        var headmanGroup = await GetHeadmanGroup();
 
         return faculties
+            .Where(x => headmanGroup is null || x.Id == headmanGroup.FacultyId)
             .Select(x => new InstitutionFacultyBrief(x))
             .ToList();
     }
@@ -40,6 +42,8 @@ public class InstitutionFacultiesController(
         if (faculty is null || faculty.InstitutionId != institution.Id)
             throw new ThonApiNotFoundException("Faculty not found!");
 
+        await EnsureFacultyAccess(faculty);
+
         return new InstitutionFacultyFull(faculty);
     }
 
@@ -49,6 +53,8 @@ public class InstitutionFacultiesController(
         ThonApiBadRequestException.ThrowIfNull(request);
         ThonApiBadRequestException.ThrowIfNullOrWhiteSpace(request.Title);
         ThonApiBadRequestException.ThrowIfNullOrWhiteSpace(request.Abbreviation);
+
+        await EnsureStaff();
 
         var institution = await GetInstitution();
 
@@ -61,6 +67,8 @@ public class InstitutionFacultiesController(
     [HttpDelete("{facultyId}")]
     public async Task Delete(Guid facultyId)
     {
+        await EnsureStaff();
+
         var institution = await GetInstitution();
         var faculty = await facultyService.Get(facultyId);
 

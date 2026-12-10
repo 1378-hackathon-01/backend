@@ -45,6 +45,26 @@ public class UserInstitutionStorage
         return model;
     }
 
+    public async Task<IReadOnlyList<UserInstitution>> Get(
+        Group group,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+
+        using var context = _dbContextFactory.CreateDbContext();
+
+        var entities = await context
+            .InstitutionUsers
+            .AsNoTracking()
+            .Where(x => x.GroupId == group.Id)
+            .OrderBy(x => x.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+
+        return entities
+            .Select(x => x.GetModel())
+            .ToList();
+    }
+
     public async Task Insert(
         UserInstitution user,
         CancellationToken cancellationToken = default)
@@ -55,6 +75,21 @@ public class UserInstitutionStorage
 
         var entity = new UserInstitutionEntity(user);
         context.InstitutionUsers.Add(entity);
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task Delete(
+        UserInstitution user,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+
+        using var context = _dbContextFactory.CreateDbContext();
+
+        var entity = new UserInstitutionEntity(user);
+        context.InstitutionUsers.Attach(entity);
+        context.InstitutionUsers.Remove(entity);
 
         await context.SaveChangesAsync(cancellationToken);
     }

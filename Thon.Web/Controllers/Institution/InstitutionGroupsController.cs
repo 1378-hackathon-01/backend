@@ -38,6 +38,8 @@ public class InstitutionGroupsController(
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
 
+        await EnsureGroupAccess(group);
+
         return new InstitutionGroupBrief(group);
     }
 
@@ -50,9 +52,13 @@ public class InstitutionGroupsController(
         if (faculty is null || faculty.InstitutionId != institution.Id)
             throw new ThonApiNotFoundException("Faculty not found!");
 
+        await EnsureFacultyAccess(faculty);
+
         var groups = await groupService.Get(faculty);
+        var user = await GetUser();
 
         return groups
+            .Where(x => !user.IsHeadman || x.Id == user.GroupId)
             .Select(x => new InstitutionGroupBrief(x))
             .ToList();
     }
@@ -60,6 +66,8 @@ public class InstitutionGroupsController(
     [HttpPost("{facultyId}/groups")]
     public async Task Create(Guid facultyId, [FromBody] InstitutionGroupPost request)
     {
+        await EnsureStaff();
+
         ThonApiBadRequestException.ThrowIfNull(request);
         ThonApiBadRequestException.ThrowIfNullOrWhiteSpace(request.Title);
         ThonApiBadRequestException.ThrowIfNullOrWhiteSpace(request.Abbreviation);
@@ -79,6 +87,8 @@ public class InstitutionGroupsController(
     [HttpDelete("{facultyId}/groups/{groupId}")]
     public async Task Delete(Guid facultyId, Guid groupId)
     {
+        await EnsureStaff();
+
         var institution = await GetInstitution();
         var faculty = await facultyService.Get(facultyId);
         var group = await groupService.Get(groupId);
@@ -88,6 +98,8 @@ public class InstitutionGroupsController(
 
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
+
+        await EnsureGroupAccess(group);
 
         await groupService.Delete(group);
     }
@@ -104,6 +116,8 @@ public class InstitutionGroupsController(
 
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
+
+        await EnsureGroupAccess(group);
 
         var subjects = await subjectService.Get(group);
 
@@ -129,6 +143,8 @@ public class InstitutionGroupsController(
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
 
+        await EnsureGroupAccess(group);
+
         await subjectService.Add(group, subject); 
     }
 
@@ -148,6 +164,8 @@ public class InstitutionGroupsController(
 
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
+
+        await EnsureGroupAccess(group);
 
         await subjectService.Remove(group, subject);
     }
@@ -175,6 +193,8 @@ public class InstitutionGroupsController(
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
 
+        await EnsureGroupAccess(group);
+
         await subjectService.Update(group, subject, content: request.Content);
     }
 
@@ -198,6 +218,8 @@ public class InstitutionGroupsController(
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
 
+        await EnsureGroupAccess(group);
+
         var groupSubject = await subjectService.GetGroupSubject(group, subject);
         ThonApiNotFoundException.ThrowIfNull(groupSubject, "Group Subject not found!");
 
@@ -219,6 +241,8 @@ public class InstitutionGroupsController(
 
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
+
+        await EnsureGroupAccess(group);
 
         var student = await studentService.Get(studentId);
         ThonApiNotFoundException.ThrowIfNull(student, "Student not found!");
@@ -248,6 +272,8 @@ public class InstitutionGroupsController(
 
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
+
+        await EnsureGroupAccess(group);
 
         var requestChains = await groupService
             .GetRequests(
@@ -282,6 +308,8 @@ public class InstitutionGroupsController(
 
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
+
+        await EnsureGroupAccess(group);
 
         var student = await studentService.Get(studentId);
         ThonApiNotFoundException.ThrowIfNull(student, "Student not found!");
@@ -318,6 +346,8 @@ public class InstitutionGroupsController(
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
 
+        await EnsureGroupAccess(group);
+
         var student = await studentService.Get(studentId);
         ThonApiNotFoundException.ThrowIfNull(student, "Student not found!");
 
@@ -351,6 +381,8 @@ public class InstitutionGroupsController(
 
         if (group is null || group.FacultyId != faculty.Id)
             throw new ThonApiNotFoundException("Group not found!");
+
+        await EnsureGroupAccess(group);
 
         var approves = await groupService.GetApproves(group);
         var students = new List<Student>();

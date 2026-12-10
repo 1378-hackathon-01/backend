@@ -47,11 +47,26 @@ public class UserInstitutionService(
         return user;
     }
 
+    /// <summary>
+    /// Старосты группы.
+    /// </summary>
+    public async Task<IReadOnlyList<UserInstitution>> GetHeadmen(
+        Group group,
+        CancellationToken cancellationToken = default)
+    {
+        ThonArgumentException.ThrowIfNull(group);
+
+        return await storage.UserInstitutions.Get(
+            group: group,
+            cancellationToken: cancellationToken);
+    }
+
     public async Task<UserInstitution> Create(
         Institution institution,
         string login,
         string password,
         string fullName,
+        Group? group = null,
         CancellationToken cancellationToken = default)
     {
         ThonArgumentException.ThrowIfNull(institution);
@@ -67,12 +82,26 @@ public class UserInstitutionService(
             institution: institution,
             login: login,
             fullName: fullName,
-            passwordHash: hasher.Sha256Salted(password));
+            passwordHash: hasher.Sha256Salted(password))
+        {
+            GroupId = group?.Id,
+        };
 
         await storage.UserInstitutions.Insert(
             user: user,
             cancellationToken: cancellationToken);
 
         return user;
+    }
+
+    public async Task Delete(
+        UserInstitution user,
+        CancellationToken cancellationToken = default)
+    {
+        ThonArgumentException.ThrowIfNull(user);
+
+        await storage.UserInstitutions.Delete(
+            user: user,
+            cancellationToken: cancellationToken);
     }
 }

@@ -9,5 +9,15 @@ internal class UserInstitutionEntityConfiguration : BaseInstitutionModelEntityCo
     public new void Configure(EntityTypeBuilder<UserInstitutionEntity> builder)
     {
         base.Configure(builder);
+
+        // Староста удаляется вместе со своей группой
+        builder
+            .HasOne<GroupEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.GroupId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder
+            .HasIndex(x => x.GroupId);
     }
 }
