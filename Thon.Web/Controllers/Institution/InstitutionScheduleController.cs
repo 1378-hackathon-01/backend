@@ -71,6 +71,41 @@ public class InstitutionScheduleController(
         return new InstitutionScheduleLessonBrief(lesson, subject);
     }
 
+    [HttpPut("{facultyId}/groups/{groupId}/schedule/{lessonId}")]
+    public async Task<InstitutionScheduleLessonBrief> Update(
+        Guid facultyId,
+        Guid groupId,
+        Guid lessonId,
+        [FromBody] InstitutionScheduleLessonPost request)
+    {
+        ThonApiBadRequestException.ThrowIfNull(request);
+
+        var institution = await GetInstitution();
+        var group = await GetGroup(facultyId, groupId);
+        var lesson = await scheduleService.Get(lessonId);
+
+        if (lesson is null || lesson.GroupId != group.Id)
+            throw new ThonApiNotFoundException("Lesson not found!");
+
+        var subject = await subjectService.Get(request.SubjectId);
+
+        if (subject is null || subject.InstitutionId != institution.Id)
+            throw new ThonApiNotFoundException("Subject not found!");
+
+        var updated = await scheduleService.Update(
+            lesson: lesson,
+            group: group,
+            subject: subject,
+            dayOfWeek: IsoDayOfWeek.To(request.DayOfWeek),
+            startTime: request.StartTime,
+            endTime: request.EndTime,
+            weekParity: request.WeekParity,
+            room: request.Room,
+            teacher: request.Teacher);
+
+        return new InstitutionScheduleLessonBrief(updated, subject);
+    }
+
     [HttpDelete("{facultyId}/groups/{groupId}/schedule/{lessonId}")]
     public async Task Delete(Guid facultyId, Guid groupId, Guid lessonId)
     {

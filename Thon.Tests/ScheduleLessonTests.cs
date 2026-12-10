@@ -90,4 +90,27 @@ public class ScheduleLessonTests
 
         Assert.Equal(expected, a.OverlapsWith(b));
     }
+
+    [Fact]
+    public void OverlapsWith_SameLessonAfterEdit_IsFalse()
+    {
+        var lesson = Lesson(DayOfWeek.Monday, "09:00", "10:30");
+        var moved = new ScheduleLesson(lesson) { StartTime = TimeOnly.Parse("09:30"), EndTime = TimeOnly.Parse("11:00") };
+
+        Assert.False(moved.OverlapsWith(lesson));
+    }
+
+    [Fact]
+    public void CopyConstructor_KeepsIdAndUnchangedFields()
+    {
+        var lesson = new ScheduleLesson(Lesson(DayOfWeek.Tuesday, "09:00", "10:30", WeekParity.Odd)) { Room = "305" };
+        var edited = new ScheduleLesson(lesson) { DayOfWeek = DayOfWeek.Friday };
+
+        Assert.Equal(lesson.Id, edited.Id);
+        Assert.Equal(lesson.CreatedAtUtc, edited.CreatedAtUtc);
+        Assert.Equal(DayOfWeek.Friday, edited.DayOfWeek);
+        Assert.Equal(lesson.StartTime, edited.StartTime);
+        Assert.Equal(WeekParity.Odd, edited.WeekParity);
+        Assert.Equal("305", edited.Room);
+    }
 }

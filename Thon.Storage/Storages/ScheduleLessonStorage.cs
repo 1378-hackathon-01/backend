@@ -62,6 +62,21 @@ public class ScheduleLessonStorage
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task Update(
+        ScheduleLesson lesson,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(lesson);
+
+        using var context = _dbContextFactory.CreateDbContext();
+
+        var entity = new ScheduleLessonEntity(lesson);
+        context.ScheduleLessons.Attach(entity);
+        context.ScheduleLessons.Update(entity);
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task Delete(
         ScheduleLesson lesson,
         CancellationToken cancellationToken = default)

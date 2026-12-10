@@ -9,15 +9,15 @@ public class ScheduleLesson : BaseModel
 {
     public Guid GroupId { get; }
 
-    public Guid SubjectId { get; }
+    public Guid SubjectId { get; init; }
 
-    public DayOfWeek DayOfWeek { get; }
+    public DayOfWeek DayOfWeek { get; init; }
 
-    public TimeOnly StartTime { get; }
+    public TimeOnly StartTime { get; init; }
 
-    public TimeOnly EndTime { get; }
+    public TimeOnly EndTime { get; init; }
 
-    public WeekParity WeekParity { get; }
+    public WeekParity WeekParity { get; init; }
 
     public string? Room { get; init; }
 
@@ -37,6 +37,21 @@ public class ScheduleLesson : BaseModel
         StartTime = startTime;
         EndTime = endTime;
         WeekParity = weekParity;
+    }
+
+    /// <summary>
+    /// Конструктор копирования: изменённые поля задаются через init.
+    /// </summary>
+    public ScheduleLesson(ScheduleLesson model) : base(model)
+    {
+        GroupId = model.GroupId;
+        SubjectId = model.SubjectId;
+        DayOfWeek = model.DayOfWeek;
+        StartTime = model.StartTime;
+        EndTime = model.EndTime;
+        WeekParity = model.WeekParity;
+        Room = model.Room;
+        Teacher = model.Teacher;
     }
 
     public ScheduleLesson(
@@ -88,9 +103,13 @@ public class ScheduleLesson : BaseModel
 
     /// <summary>
     /// Пересекается ли занятие по времени с другим занятием той же группы.
+    /// Занятие с тем же ID (старая версия редактируемого) пересечением не считается.
     /// </summary>
     public bool OverlapsWith(ScheduleLesson other)
     {
+        if (Id == other.Id)
+            return false;
+
         if (GroupId != other.GroupId || DayOfWeek != other.DayOfWeek)
             return false;
 
