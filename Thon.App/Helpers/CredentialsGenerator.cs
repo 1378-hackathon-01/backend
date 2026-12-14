@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace Thon.App.Helpers;
 
 /// <summary>
@@ -16,10 +18,7 @@ public static class CredentialsGenerator
 
     public static string Password()
     {
-        return new string(
-            Enumerable
-                .Repeat(PasswordChars, 16)
-                .Select(s => s[Random.Shared.Next(s.Length)])
-                .ToArray());
+        // Криптостойкий генератор: Random предсказуем и для паролей не годится
+        return RandomNumberGenerator.GetString(PasswordChars, 16);
     }
 }
