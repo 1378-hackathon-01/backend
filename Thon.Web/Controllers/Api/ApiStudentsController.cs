@@ -16,6 +16,7 @@ public class ApiStudentsController(
     FacultyService facultyService,
     GroupService groupService,
     SubjectService subjectService,
+    Thon.Storage.StorageService storage,
     ScheduleService scheduleService) 
     : ControllerBase
 {
@@ -369,6 +370,18 @@ public class ApiStudentsController(
         ThonApiNotFoundException.ThrowIfNull(subjectGroup, "Subject Group not found!");
 
         return new ApiSubjectFull(subject, subjectGroup);
+    }
+
+    [HttpGet("{studentId}/assignments")]
+    public async Task<List<Thon.Core.Models.Assignment>> StudentAssignments(Guid studentId)
+    {
+        var student = await studentService.Get(studentId);
+        ThonApiNotFoundException.ThrowIfNull(student, "Student not found!");
+        var approved = await studentService.ApproveGet(student);
+        if (approved is null)
+            throw new ThonApiForbiddenException("Student not approved!");
+
+        return await storage.Assignments.GetActive(approved.GroupId);
     }
 
     [HttpGet("{studentId}/schedule")]

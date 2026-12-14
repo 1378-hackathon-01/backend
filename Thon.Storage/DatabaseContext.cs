@@ -38,6 +38,8 @@ internal class DatabaseContext : DbContext
 
     public DbSet<ScheduleLessonEntity> ScheduleLessons => Set<ScheduleLessonEntity>();
 
+    public DbSet<AssignmentEntity> Assignments => Set<AssignmentEntity>();
+
     public DatabaseContext(DbContextOptions<DatabaseContext> options): base(options)
     {
         Database.EnsureCreated();
@@ -45,6 +47,10 @@ internal class DatabaseContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var assignments = modelBuilder.Entity<AssignmentEntity>();
+        assignments.HasOne<GroupSubjectEntity>().WithMany().HasForeignKey(x => x.GroupSubjectId);
+        assignments.HasIndex(x => new { x.GroupSubjectId, x.Deadline });
+
         modelBuilder.ApplyConfiguration<ApiTokenEntity>(new ApiTokenEntityConfiguration());
 
         modelBuilder.ApplyConfiguration<UserAdminEntity>(new UserAdminEntityConfiguration());
