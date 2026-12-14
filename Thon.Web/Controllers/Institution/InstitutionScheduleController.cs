@@ -19,6 +19,7 @@ public class InstitutionScheduleController(
     FacultyService facultyService,
     GroupService groupService,
     SubjectService subjectService,
+    BotNotificationService notifications,
     ScheduleService scheduleService)
     : BaseInstitutionController(
         userInstitutionService,
@@ -68,6 +69,7 @@ public class InstitutionScheduleController(
             room: request.Room,
             teacher: request.Teacher);
 
+        await NotifyChange(group, lesson, subject.Title, "Добавлено");
         return new InstitutionScheduleLessonBrief(lesson, subject);
     }
 
@@ -103,6 +105,7 @@ public class InstitutionScheduleController(
             room: request.Room,
             teacher: request.Teacher);
 
+        await NotifyChange(group, updated, subject.Title, "Изменено");
         return new InstitutionScheduleLessonBrief(updated, subject);
     }
 
@@ -115,7 +118,24 @@ public class InstitutionScheduleController(
         if (lesson is null || lesson.GroupId != group.Id)
             throw new ThonApiNotFoundException("Lesson not found!");
 
+        var subject = await subjectService.Get(lesson.SubjectId);
         await scheduleService.Delete(lesson);
+        await NotifyChange(group, lesson, subject?.Title ?? "Занятие", "Отменено");
+    }
+
+    private Task NotifyChange(Group group, ScheduleLesson lesson, string subject, string action)
+    {
+        var day = System.Globalization.CultureInfo.GetCultureInfo("ru-RU").DateTimeFormat.GetDayName(lesson.DayOfWeek);
+        var parity = lesson.WeekParity switch
+        {
+            WeekParity.Odd => ", нечётные недели",
+            WeekParity.Even => ", чётные недели",
+            _ => ", каждую неделю"
+        };
+        var teacher = string.IsNullOrEmpty(lesson.Teacher) ? "" : $", {lesson.Teacher}";
+        var room = string.IsNullOrEmpty(lesson.Room) ? "" : $", ауд. {lesson.Room}";
+        return notifications.NotifyGroup(group, StudentRequestEvent.ScheduleChanged,
+            $"{action} занятие «{subject}» — {day}, {lesson.StartTime:HH:mm}–{lesson.EndTime:HH:mm}{parity}{room}{teacher}.");
     }
 
     private async Task<Group> GetGroup(Guid facultyId, Guid groupId)

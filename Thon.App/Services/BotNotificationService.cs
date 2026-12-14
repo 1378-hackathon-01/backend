@@ -9,7 +9,9 @@ namespace Thon.App.Services;
 public enum StudentRequestEvent
 {
     Approved,
-    Declined
+    Declined,
+    AssignmentPublished,
+    ScheduleChanged
 }
 
 /// <summary>
@@ -25,7 +27,8 @@ public record BotNotification(
     long? VkId,
     string Institution,
     string Faculty,
-    string Group)
+    string Group,
+    string? Message = null)
 {
     public static BotNotification Create(
         StudentRequestEvent @event, Student student, Institution institution, Faculty faculty, Group group) =>
@@ -39,6 +42,7 @@ public record BotNotification(
 /// </summary>
 public class BotNotificationService(
     ThonConfigurationNotifications configuration,
+    Thon.Storage.StorageService storage,
     ILogger<BotNotificationService> logger)
 {
     public const string SecretHeader = "X-StudGram-Secret";
@@ -55,6 +59,21 @@ public class BotNotificationService(
 
     public void StudentRequestDeclined(Student student, Institution institution, Faculty faculty, Group group) =>
         Send(BotNotification.Create(StudentRequestEvent.Declined, student, institution, faculty, group));
+
+    public async Task NotifyGroup(Group group, StudentRequestEvent kind, string message)
+    {
+        if (configuration.BotWebhookUrls.Count == 0) return;
+        try
+        {
+            foreach (var student in await storage.Students.GetApprovedGroupMembers(group.Id))
+                Send(new BotNotification(kind, student.Id, student.FullName, student.MaxId, student.TelegramId,
+                    student.VkId, "", "", group.Title, message));
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Could not load notification recipients for group {GroupId}", group.Id);
+        }
+    }
 
     private void Send(BotNotification notification)
     {

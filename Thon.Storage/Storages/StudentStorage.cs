@@ -14,6 +14,15 @@ public class StudentStorage
         _dbContextFactory = dbContextFactory;
     }
 
+    public async Task<List<Student>> GetApprovedGroupMembers(Guid groupId)
+    {
+        using var context = _dbContextFactory.CreateDbContext();
+        var students = await context.Students.AsNoTracking()
+            .Where(s => context.StudentsApproved.Any(a => a.StudentId == s.Id && a.GroupId == groupId))
+            .ToListAsync();
+        return students.Select(s => s.GetModel()).ToList();
+    }
+
     public async Task<Student?> Get(
         Guid id, 
         CancellationToken cancellationToken = default)

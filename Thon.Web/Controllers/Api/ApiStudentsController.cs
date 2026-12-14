@@ -381,7 +381,15 @@ public class ApiStudentsController(
         if (approved is null)
             throw new ThonApiForbiddenException("Student not approved!");
 
-        return await storage.Assignments.GetActive(approved.GroupId);
+        return await storage.Assignments.GetActive(approved.GroupId, studentId);
+    }
+
+    [HttpPut("{studentId}/assignments/{assignmentId}/completion")]
+    public async Task<IActionResult> CompleteAssignment(Guid studentId, Guid assignmentId)
+    {
+        if (!await storage.Assignments.Complete(studentId, assignmentId))
+            throw new ThonApiNotFoundException("Assignment not available to this student!");
+        return NoContent();
     }
 
     [HttpGet("{studentId}/schedule")]

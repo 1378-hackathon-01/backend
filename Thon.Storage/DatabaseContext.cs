@@ -38,6 +38,8 @@ internal class DatabaseContext : DbContext
 
     public DbSet<ScheduleLessonEntity> ScheduleLessons => Set<ScheduleLessonEntity>();
 
+    public DbSet<AssignmentCompletionEntity> AssignmentCompletions => Set<AssignmentCompletionEntity>();
+
     public DbSet<AssignmentEntity> Assignments => Set<AssignmentEntity>();
 
     public DatabaseContext(DbContextOptions<DatabaseContext> options): base(options)
@@ -47,6 +49,11 @@ internal class DatabaseContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var completions = modelBuilder.Entity<AssignmentCompletionEntity>();
+        completions.HasKey(x => new { x.StudentId, x.AssignmentId });
+        completions.HasOne<StudentEntity>().WithMany().HasForeignKey(x => x.StudentId);
+        completions.HasOne<AssignmentEntity>().WithMany().HasForeignKey(x => x.AssignmentId);
+
         var assignments = modelBuilder.Entity<AssignmentEntity>();
         assignments.HasOne<GroupSubjectEntity>().WithMany().HasForeignKey(x => x.GroupSubjectId);
         assignments.HasIndex(x => new { x.GroupSubjectId, x.Deadline });

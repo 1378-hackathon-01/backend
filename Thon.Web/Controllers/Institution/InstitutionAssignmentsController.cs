@@ -15,6 +15,7 @@ public class InstitutionAssignmentsController(
     UserInstitutionAuthService userInstitutionAuthService,
     InstitutionService institutionService,
     SubjectService subjectService,
+    BotNotificationService notifications,
     Thon.Storage.StorageService storage)
     : BaseInstitutionController(
         userInstitutionService,
@@ -41,6 +42,8 @@ public class InstitutionAssignmentsController(
             throw new ThonApiBadRequestException("Дедлайн должен быть в будущем.");
 
         await storage.Assignments.Insert(link.Id, request.Description.Trim(), request.Deadline.UtcDateTime, request.Attachments);
+        await notifications.NotifyGroup(group, StudentRequestEvent.AssignmentPublished,
+            $"Новое задание по дисциплине «{subject!.Title}». Дедлайн {request.Deadline.UtcDateTime:dd.MM.yyyy HH:mm} UTC.\n{request.Description.Trim()}");
         return NoContent();
     }
 }
