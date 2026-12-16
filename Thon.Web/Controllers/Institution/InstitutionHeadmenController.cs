@@ -20,7 +20,8 @@ public class InstitutionHeadmenController(
     UserInstitutionAuthService userInstitutionAuthService,
     InstitutionService institutionService,
     FacultyService facultyService,
-    GroupService groupService)
+    GroupService groupService,
+    StudentService studentService)
     : BaseInstitutionController(
         userInstitutionService,
         userInstitutionAuthService,
@@ -44,17 +45,23 @@ public class InstitutionHeadmenController(
         [FromBody] InstitutionHeadmanPost request)
     {
         ThonApiBadRequestException.ThrowIfNull(request);
-        ThonApiBadRequestException.ThrowIfNullOrWhiteSpace(request.FullName);
+        ThonApiBadRequestException.ThrowIf(request.StudentId == Guid.Empty, "Выберите студента.");
 
         var group = await GetGroup(facultyId, groupId);
         var institution = await GetInstitution();
+        var student = await studentService.Get(request.StudentId);
+        ThonApiNotFoundException.ThrowIfNull(student, "Студент не найден.");
+        var approval = await studentService.ApproveGet(student);
+        if (approval?.GroupId != group.Id)
+            throw new ThonApiNotFoundException("Студент не состоит в этой группе.");
         var password = CredentialsGenerator.Password();
 
         var headman = await UserInstitutionService.Create(
             institution: institution,
             login: CredentialsGenerator.Login("headman"),
             password: password,
-            fullName: request.FullName,
+            fullName: string.IsNullOrWhiteSpace(student.FullName) ? student.Id.ToString() : student.FullName,
+            studentId: student.Id,
             group: group);
 
         return new InstitutionHeadmanPostFull(headman, password);

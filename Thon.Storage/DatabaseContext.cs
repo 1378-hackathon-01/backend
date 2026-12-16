@@ -40,6 +40,8 @@ internal class DatabaseContext : DbContext
 
     public DbSet<AssignmentCompletionEntity> AssignmentCompletions => Set<AssignmentCompletionEntity>();
 
+    public DbSet<AssignmentReminderEntity> AssignmentReminders => Set<AssignmentReminderEntity>();
+
     public DbSet<AssignmentEntity> Assignments => Set<AssignmentEntity>();
 
     public DatabaseContext(DbContextOptions<DatabaseContext> options): base(options)
@@ -54,8 +56,14 @@ internal class DatabaseContext : DbContext
         completions.HasOne<StudentEntity>().WithMany().HasForeignKey(x => x.StudentId);
         completions.HasOne<AssignmentEntity>().WithMany().HasForeignKey(x => x.AssignmentId);
 
+        var reminders = modelBuilder.Entity<AssignmentReminderEntity>();
+        reminders.HasKey(x => new { x.AssignmentId, x.StudentId, x.Webhook });
+        reminders.HasOne<StudentEntity>().WithMany().HasForeignKey(x => x.StudentId);
+        reminders.HasOne<AssignmentEntity>().WithMany().HasForeignKey(x => x.AssignmentId);
+
         var assignments = modelBuilder.Entity<AssignmentEntity>();
         assignments.HasOne<GroupSubjectEntity>().WithMany().HasForeignKey(x => x.GroupSubjectId);
+        assignments.HasIndex(x => x.Deadline);
         assignments.HasIndex(x => new { x.GroupSubjectId, x.Deadline });
 
         modelBuilder.ApplyConfiguration<ApiTokenEntity>(new ApiTokenEntityConfiguration());

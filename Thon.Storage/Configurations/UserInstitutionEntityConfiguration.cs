@@ -10,6 +10,13 @@ internal class UserInstitutionEntityConfiguration : BaseInstitutionModelEntityCo
     {
         base.Configure(builder);
 
+        builder.HasIndex(x => x.StudentId).IsUnique().HasDatabaseName("ux_headman_student");
+        builder.HasOne<StudentApprovedEntity>().WithMany()
+            .HasForeignKey(x => new { x.StudentId, x.GroupId })
+            .HasPrincipalKey(x => new { x.StudentId, x.GroupId })
+            .HasConstraintName("fk_headman_approval")
+            .OnDelete(DeleteBehavior.Cascade);
+
         // Староста удаляется вместе со своей группой
         builder
             .HasOne<GroupEntity>()

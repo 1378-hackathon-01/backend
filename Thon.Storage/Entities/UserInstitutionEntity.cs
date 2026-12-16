@@ -12,12 +12,15 @@ internal class UserInstitutionEntity : BaseInstitutionModelEntity, IEntity<UserI
 
     public Guid? GroupId { get; set; }
 
+    public Guid? StudentId { get; set; }
+
     public UserInstitutionEntity(UserInstitution model) : base(model)
     {
         Login = model.Login;
         FullName = model.FullName;
         PasswordHash = model.PasswordHash;
         GroupId = model.GroupId;
+        StudentId = model.StudentId;
     }
 
     public UserInstitutionEntity(
@@ -28,7 +31,8 @@ internal class UserInstitutionEntity : BaseInstitutionModelEntity, IEntity<UserI
         string passwordHash,
         Guid? groupId,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc) 
+        DateTime updatedAtUtc,
+        Guid? studentId = null) 
         : base(
             id: id,
             institutionId: institutionId,
@@ -39,6 +43,7 @@ internal class UserInstitutionEntity : BaseInstitutionModelEntity, IEntity<UserI
         FullName = fullName;
         PasswordHash = passwordHash;
         GroupId = groupId;
+        StudentId = studentId;
     }
 
     public new UserInstitution GetModel()
@@ -50,6 +55,7 @@ internal class UserInstitutionEntity : BaseInstitutionModelEntity, IEntity<UserI
             fullName: FullName,
             passwordHash: PasswordHash,
             groupId: GroupId,
+            studentId: StudentId,
             createdAtUtc: CreatedAtUtc,
             updatedAtUtc: UpdatedAtUtc);
     }

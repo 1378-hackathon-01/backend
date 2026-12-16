@@ -2,5 +2,5 @@
 
 public class InstitutionHeadmanPost
 {
-    public string? FullName { get; set; }
+    public Guid StudentId { get; set; }
 }

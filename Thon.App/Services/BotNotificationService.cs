@@ -11,7 +11,8 @@ public enum StudentRequestEvent
     Approved,
     Declined,
     AssignmentPublished,
-    ScheduleChanged
+    ScheduleChanged,
+    AssignmentReminder
 }
 
 /// <summary>
@@ -52,7 +53,7 @@ public class BotNotificationService(
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(1) };
 
     public void StudentRequestApproved(Student student, Institution institution, Faculty faculty, Group group) =>
         Send(BotNotification.Create(StudentRequestEvent.Approved, student, institution, faculty, group));
@@ -81,7 +82,7 @@ public class BotNotificationService(
             _ = Task.Run(() => Post(url, notification));
     }
 
-    private async Task Post(string url, BotNotification notification)
+    internal async Task<bool> Post(string url, BotNotification notification, CancellationToken token = default)
     {
         try
         {
@@ -92,15 +93,17 @@ public class BotNotificationService(
             if (!string.IsNullOrEmpty(configuration.BotWebhookSecret))
                 request.Headers.Add(SecretHeader, configuration.BotWebhookSecret);
 
-            using var response = await Http.SendAsync(request);
+            using var response = await Http.SendAsync(request, token);
             if (!response.IsSuccessStatusCode)
                 logger.LogWarning("Bot webhook {Url} returned {Status} for {Event} of student {StudentId}",
                     url, (int)response.StatusCode, notification.Event, notification.StudentId);
+            return response.IsSuccessStatusCode;
         }
-        catch (Exception e)
+        catch (Exception e) when (!token.IsCancellationRequested)
         {
             logger.LogWarning(e, "Bot webhook {Url} failed for {Event} of student {StudentId}",
                 url, notification.Event, notification.StudentId);
+            return false;
         }
     }
 }

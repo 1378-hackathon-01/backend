@@ -43,6 +43,8 @@ public static class ThonServices
         services.AddSingleton<IStartupTask, ApiTokenStartupTask>();
         services.AddSingleton<IHostedService, HostedStartupTasksService>();
 
+        services.AddHostedService<AssignmentReminderService>();
+
         return services;
     }
 }

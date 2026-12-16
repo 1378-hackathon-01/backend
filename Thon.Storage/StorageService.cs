@@ -28,6 +28,8 @@ public class StorageService
 
     public ScheduleLessonStorage ScheduleLessons { get; }
 
+    public AssignmentReminderStorage AssignmentReminders { get; }
+
     public AssignmentStorage Assignments { get; }
 
     public StorageService(IStorageConfiguration configuration)
@@ -46,6 +48,7 @@ public class StorageService
         Subjects = new SubjectStorage(dbContextFactory);
         GroupSubjects = new GroupSubjectStorage(dbContextFactory);
         ScheduleLessons = new ScheduleLessonStorage(dbContextFactory);
+        AssignmentReminders = new AssignmentReminderStorage(dbContextFactory);
         Assignments = new AssignmentStorage(dbContextFactory);
         Groups = new GroupStorage(dbContextFactory);
     }

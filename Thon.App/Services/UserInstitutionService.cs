@@ -67,6 +67,7 @@ public class UserInstitutionService(
         string password,
         string fullName,
         Group? group = null,
+        Guid? studentId = null,
         CancellationToken cancellationToken = default)
     {
         ThonArgumentException.ThrowIfNull(institution);
@@ -85,11 +86,23 @@ public class UserInstitutionService(
             passwordHash: hasher.Sha256Salted(password))
         {
             GroupId = group?.Id,
+            StudentId = studentId,
         };
 
-        await storage.UserInstitutions.Insert(
-            user: user,
-            cancellationToken: cancellationToken);
+        try
+        {
+            await storage.UserInstitutions.Insert(user, cancellationToken);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException e)
+            when (e.InnerException is Npgsql.PostgresException { ConstraintName: "ux_headman_student" })
+        {
+            throw new ThonConflictException("Студент уже назначен старостой.");
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException e)
+            when (e.InnerException is Npgsql.PostgresException { ConstraintName: "fk_headman_approval" })
+        {
+            throw new ThonConflictException("Студент больше не состоит в группе.");
+        }
 
         return user;
     }

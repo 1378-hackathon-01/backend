@@ -25,6 +25,8 @@ public class UserInstitution : BaseInstitutionModel
     /// </summary>
     public Guid? GroupId { get; init; }
 
+    public Guid? StudentId { get; init; }
+
     /// <summary>
     /// Староста: доступ только к своей группе, без управления структурой вуза.
     /// </summary>
@@ -58,6 +60,7 @@ public class UserInstitution : BaseInstitutionModel
         FullName = model.FullName;
         PasswordHash = model.PasswordHash;
         GroupId = model.GroupId;
+        StudentId = model.StudentId;
     }
 
     /// <summary>
@@ -71,7 +74,8 @@ public class UserInstitution : BaseInstitutionModel
         string passwordHash,
         Guid? groupId,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc) 
+        DateTime updatedAtUtc,
+        Guid? studentId = null) 
         : base(
             id: id,
             institutionId: institutionId,
@@ -82,5 +86,6 @@ public class UserInstitution : BaseInstitutionModel
         FullName = fullName;
         PasswordHash = passwordHash;
         GroupId = groupId;
+        StudentId = studentId;
     }
 }
